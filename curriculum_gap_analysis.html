@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curriculum Gaps Matrix: NZ Year 8 vs. Cambridge Stage 8 English</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #f0f4f8;
+            --dark: #111827;
+            --light: #f9fafb;
+            --border: #d1d5db;
+            --nz-blue: #2563eb;
+            --cambridge-teal: #0d9488;
+            --gap-red: #b91c1c;
+            --gap-bg: #fef2f2;
+            --panel-amber: #d97706;
+            --panel-bg-amber: #fffbeb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 5px solid var(--gap-red);
+        }
+
+        header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.05em;
+        }
+
+        header p {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Divergence Metrics */
+        .divergence-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--gap-red);
+        }
+
+        .metric-card.nz-focus { border-left-color: var(--nz-blue); }
+        .metric-card.cam-focus { border-left-color: var(--cambridge-teal); }
+
+        .metric-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Sticky Filter Navigation */
+        nav {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 1.2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+            margin-bottom: 2.5rem;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            border: 1px solid #e5e7eb;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 700;
+            padding: 0.6rem 1.4rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            background: #f3f4f6;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--gap-red);
+            color: white;
+        }
+
+        /* Section Structuring */
+        section {
+            background: white;
+            border-radius: 8px;
+            padding: 2.5rem;
+            margin-bottom: 3.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            scroll-margin-top: 90px;
+            border: 1px solid #e5e7eb;
+        }
+
+        section h2 {
+            font-size: 1.8rem;
+            color: #0f172a;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-tag {
+            font-size: 0.85rem;
+            background: var(--gap-bg);
+            color: var(--gap-red);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-weight: 700;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Enhanced Gaps Matrix Table */
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .matrix-table th {
+            background-color: #0f172a;
+            color: white;
+            padding: 1.2rem;
+            font-weight: 700;
+            text-align: left;
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+        }
+
+        .matrix-table th.col-nz { width: 38%; background-color: #1e293b; border-bottom: 4px solid var(--nz-blue); }
+        .matrix-table th.col-cam { width: 38%; background-color: #1e293b; border-bottom: 4px solid var(--cambridge-teal); }
+        .matrix-table th.col-divergence { width: 24%; background-color: #111827; border-bottom: 4px solid var(--gap-red); }
+
+        .matrix-table td {
+            border: 1px solid #e5e7eb;
+            padding: 1.25rem;
+            vertical-align: top;
+            font-size: 0.95rem;
+        }
+
+        .matrix-table tr:nth-child(even) {
+            background-color: #fcfcfd;
+        }
+
+        .matrix-table tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Objective Block Components */
+        .objective-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .framework-label {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            width: fit-content;
+            text-transform: uppercase;
+        }
+
+        .nz-label { background-color: #dbeafe; color: #1e40af; }
+        .cam-label { background-color: #ccfbf1; color: #0f766e; }
+
+        .sub-type {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .text-bold {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .bullet-list {
+            list-style-type: square;
+            margin-left: 1.25rem;
+            margin-top: 0.4rem;
+            color: #4b5563;
+        }
+
+        .bullet-list li {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Explicit Exclusion Panels */
+        .exclusion-box {
+            background-color: var(--gap-bg);
+            border-left: 4px solid var(--gap-red);
+            padding: 1rem;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+        }
+
+        .exclusion-box h4 {
+            color: var(--gap-red);
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .omission-notice {
+            background-color: #f3f4f6;
+            color: #4b5563;
+            border: 1px dashed #9ca3af;
+            padding: 1rem;
+            border-radius: 6px;
+            font-style: italic;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Deep-Dive Structural Breakdown Box */
+        .architectural-gap-panel {
+            background-color: var(--panel-bg-amber);
+            border: 1px solid #f59e0b;
+            border-left: 6px solid var(--panel-amber);
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-top: 2rem;
+        }
+
+        .architectural-gap-panel h3 {
+            color: #92400e;
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .architectural-gap-panel p {
+            font-size: 0.95rem;
+            color: #78350f;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2.5rem;
+            background: #0f172a;
+            color: #94a3b8;
+            margin-top: 5rem;
+            font-size: 0.9rem;
+            border-top: 4px solid var(--gap-red);
+        }
+
+        @media (max-width: 1150px) {
+            .matrix-table, .matrix-table tbody, .matrix-table tr, .matrix-table td, .matrix-table th {
+                display: block;
+                width: 100% !important;
+            }
+            .matrix-table tr {
+                margin-bottom: 2.5rem;
+                border: 2px solid #e5e7eb;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            }
+            .matrix-table th { display: none; }
+            .matrix-table td::before {
+                content: attr(data-label);
+                display: block;
+                font-weight: 800;
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                color: #6b7280;
+                margin-bottom: 0.6rem;
+                padding-bottom: 0.25rem;
+                border-bottom: 1px solid #e5e7eb;
+                letter-spacing: 0.05em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Structural Asymmetry & Gaps Analysis</h1>
+        <p>A rigorous architectural investigation into what is explicitly left out, unaligned, or fundamentally different between the New Zealand English Year 8 Teaching Sequence (October 2025) and the Cambridge Lower Secondary English Stage 8 Framework (0861).</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="divergence-summary">
+            <div class="metric-card nz-focus">
+                <h3>🇳🇿 Isolated NZ Year 8 Focus Areas</h3>
+                <p>Mandates deep knowledge of specific linguistic terminology (e.g., *chameleon prefixes*, *schwa vowel sound tracking*, *gerunds*, and *predicate nouns/adjectives*) along with a formal requirement that students explicitly justify why they reject peer feedback. These elements are missing from the Cambridge Stage 8 framework.</p>
+            </div>
+            <div class="metric-card cam-focus">
+                <h3>🇬🇧 Isolated Cambridge Stage 8 Focus Areas</h3>
+                <p>Requires students to analyze the historical evolution of words over time (*etymology*), evaluate how authors explicitly *subvert* structural text conventions, and provide formal, systematic evidence using inline textual quotations. These academic requirements are absent from the NZ Year 8 sequence.</p>
+            </div>
+            <div class="metric-card">
+                <h3>⚠️ Foundational Divergence</h3>
+                <p>The NZ curriculum focuses on evaluating missing viewpoints (*critical omission analysis*) and managing the interpersonal dynamics of conversation. Cambridge focuses on technical execution, project-managing group work through assigned administrative roles, and analyzing how layouts change meaning across different genres.</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#reading-gaps" class="active">Reading Gaps & Omissions</a>
+            <a href="#writing-gaps">Writing Gaps & Omissions</a>
+            <a href="#oral-gaps">Oral Language Gaps & Omissions</a>
+        </nav>
+
+        <section id="reading-gaps">
+            <h2>Reading Framework Asymmetry <span class="section-tag">Decoding vs. Etymology</span></h2>
+            
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th class="col-nz">NZ Year 8 Reading Architecture</th>
+                        <th class="col-cam">Cambridge Stage 8 Reading Architecture</th>
+                        <th class="col-divergence">Explicit Gaps & Omissions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="NZ Year 8 Reading Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Knowledge & Practices (Vocabulary)</span>
+                                <p class="text-bold">Morphological Decoding Systems[cite: 178, 179, 180]:</p>
+                                <ul class="bullet-list">
+                                    <li>Identify Greek and Latin roots and affixes (e.g., *tele-*, *bio-*, *auto-*, *pre-*, *sub-*) to determine the meaning of unfamiliar words[cite: 179, 182].</li>
+                                    <li>Use context clues, morphemes, and word origins to ascertain meanings[cite: 180, 182].</li>
+                                    <li>Utilize text glossaries and digital dictionaries for pronunciation and definition of both English and everyday *te reo Māori* / *kupu Māori*[cite: 181, 182].</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Word Structure</span>
+                                <p class="text-bold">Historical & Etymological Tracking:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8Rw.01</span>: Analyze how the structural origins and historical evolution of words over time affect their modern meaning and usage.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ CAMBRIDGE OMISSION:</h4>
+                                <p>Cambridge completely leaves out any integration of localized indigenous vocabulary or specific language glossaries (*te reo Māori*), which is mandatory under the NZ framework[cite: 181, 182].</p>
+                                <br>
+                                <h4>❌ NZ OMISSION:</h4>
+                                <p>NZ omits any requirement to analyze the *historical evolution* or etymological shifts of words over time, focusing strictly on using word roots as functional tools for decoding text[cite: 178, 182].</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td data-label="NZ Year 8 Reading Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Knowledge & Practices (Comprehension)</span>
+                                <p class="text-bold">Structural Identification & Blended Forms[cite: 185, 186, 189]:</p>
+                                <ul class="bullet-list">
+                                    <li>Examine how texts are organized into functional structural parts (chapters, verses, sections, scenes) to build meaning[cite: 185].</li>
+                                    <li>Examine texts that blend forms or purposes (e.g., persuasive poetry or narrative texts built on factual content, like biographies)[cite: 189].</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Text Structure</span>
+                                <p class="text-bold">Convention Manipulation & Layout Subversion:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8Rt.01</span>: Analyze how an author deliberately manipulates or subverts expected structural conventions to create alternative meanings or impact the reader.</li>
+                                    <li><span class="text-bold">8Rt.02</span>: Analyze how layout features (e.g., font choices, punctuation layout, footnotes, sidebars) work together to guide comprehension.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ NZ OMISSION:</h4>
+                                <p>The NZ Year 8 teaching sequence does not require students to evaluate when or why an author *subverts* or breaks expected genre conventions; it only requires them to analyze how regular structural parts build standard meaning[cite: 185, 189].</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td data-label="NZ Year 8 Reading Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Knowledge & Practices (Critical Analysis)</span>
+                                <p class="text-bold">Critical Omission & Perspective Gaps[cite: 217, 218]:</p>
+                                <ul class="bullet-list">
+                                    <li>Examine whose perspectives are deliberately *included or excluded* in texts.</li>
+                                    <li>Analyze how meaning is reinterpreted or challenged by evaluating these missing viewpoints[cite: 217, 218].</li>
+                                    <li>Compare how different media and digital platforms present identical issues to identify bias and varying representations[cite: 212, 213].</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Comprehension & Interpretation</span>
+                                <p class="text-bold">Formal Quotation Verification & Citation:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8Ri.04</span>: Support all text analysis, explicit insights, and implicit inferences by selecting, integrating, and citing relevant textual evidence and direct quotations.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ CAMBRIDGE OMISSION:</h4>
+                                <p>Cambridge misses the explicit requirement to analyze *excluded viewpoints* or evaluate how text integrity is impacted when specific voices are left out entirely.</p>
+                                <br>
+                                <h4>❌ NZ OMISSION:</h4>
+                                <p>The NZ reading sequence does not explicitly state that students must back up their comprehension claims using direct inline quotations or formal evidence retrieval at this level[cite: 204].</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="architectural-gap-panel">
+                <h3>🔍 Deep Dive: The Reading Ideology Gap</h3>
+                <p>The differences here are systemic. **NZ Year 8 reading is rooted in Critical Literacy.** It treats text as an ideological space where students must actively hunt for hidden bias, challenge perspectives, and look for what the author intentionally left out[cite: 209, 217, 218].</p>
+                <p>**Cambridge Stage 8 reading is rooted in Academic Rigor and Literary Analysis.** It expects the student to treat the text as an objective structural puzzle—requiring direct quotations to support claims and an understanding of how advanced layout choices and historical word histories shape the reader's experience.</p>
+            </div>
+        </section>
+
+        <section id="writing-gaps">
+            <h2>Writing Framework Asymmetry <span class="section-tag">Metalanguage vs. Genre Fluidity</span></h2>
+            
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th class="col-nz">NZ Year 8 Writing Architecture</th>
+                        <th class="col-cam">Cambridge Stage 8 Writing Architecture</th>
+                        <th class="col-divergence">Explicit Gaps & Omissions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="NZ Year 8 Writing Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Transcription & Composition</span>
+                                <p class="text-bold">Explicit Linguistic Terminology[cite: 226, 234, 258]:</p>
+                                <ul class="bullet-list">
+                                    <li>Identify the *schwa* sound in unstressed syllables (e.g., *awkward, water*)[cite: 226, 227].</li>
+                                    <li>Spell words with *chameleon prefixes* (e.g., *in-, im-, il-, ir-, con-, col-*), understanding how their spelling shifts to ease pronunciation[cite: 234, 236].</li>
+                                    <li>Correctly use advanced syntax structures, including *indirect objects*, *predicate nouns*, *predicate adjectives*, *participles*, and *gerunds*[cite: 253, 254, 255, 256, 257, 258].</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Sentence Structure & Grammar</span>
+                                <p class="text-bold">Functional Clause Architecture:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8Ws.01 & 8Ws.02</span>: Combine multiple clauses flexibly within complex and compound-complex sentence structures to control the relationship between ideas and alter pacing.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ CAMBRIDGE OMISSION:</h4>
+                                <p>Cambridge leaves out this highly specific linguistic metalanguage entirely. There is no mention of *schwa sounds*, *chameleon prefixes*, *gerunds*, or *predicate nouns/adjectives* at Stage 8.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td data-label="NZ Year 8 Writing Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Composition (Persuasion)</span>
+                                <p class="text-bold">Active Argument Undermining[cite: 285, 286, 288]:</p>
+                                <ul class="bullet-list">
+                                    <li>Acknowledge alternative or opposing positions logically[cite: 286].</li>
+                                    <li>Provide clear evidence to *actively undermine the opposing side* of an argument, pointing out exactly why the preferred position is stronger[cite: 285, 288].</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Creation of Texts</span>
+                                <p class="text-bold">Balanced Perspective Architecture:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8Wc.01</span>: Write across a wide variety of genres, maintaining a consistent stylistic approach appropriate to the format.</li>
+                                    <li>Explore balanced views without an explicit mandate to actively counter or dismantle a specific counter-argument.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ CAMBRIDGE OMISSION:</h4>
+                                <p>Cambridge does not require students to write a targeted persuasive argument designed to undermine or disprove a specific opposing viewpoint at this level.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td data-label="NZ Year 8 Writing Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Writing Processes</span>
+                                <p class="text-bold">Feedback Justification & Accountability:</p>
+                                <ul class="bullet-list">
+                                    <li>Request and selectively use peer feedback during drafting.</li>
+                                    <li><span class="text-bold">Accountability Requirement</span>: Explicitly *justify their decision* when they choose NOT to use peer feedback.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Processes of Writing</span>
+                                <p class="text-bold">Independent Structural Pre-Planning:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8Wp.01</span>: Independently generate, expand, and structure initial plans before drafting.</li>
+                                    <li><span class="text-bold">8Wp.02</span>: Independently review, edit, and proofread drafts to maximize clarity and audience impact.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ CAMBRIDGE OMISSION:</h4>
+                                <p>Cambridge omits any formal requirements regarding the social loop of peer feedback and does not require students to document why they rejected a peer's editing suggestion.</p>
+                                <br>
+                                <h4>❌ NZ OMISSION:</h4>
+                                <p>NZ frames planning as a collaborative, flexible choice, whereas Cambridge treats pre-planning (8Wp.01) as an independent task that must be completed before writing begins.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="oral-gaps">
+            <h2>Oral Language Framework Asymmetry <span class="section-tag">Interpersonal Dynamics vs. Project Management</span></h2>
+            
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th class="col-nz">NZ Year 8 Oral Language Architecture</th>
+                        <th class="col-cam">Cambridge Stage 8 Speaking & Listening Architecture</th>
+                        <th class="col-divergence">Explicit Gaps & Omissions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td data-label="NZ Year 8 Oral Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Communicating & Presenting</span>
+                                <p class="text-bold">Bicultural & Local Forms:</p>
+                                <ul class="bullet-list">
+                                    <li>Identify and use specific oral language structures linked to cultural identity (e.g., *mihi*, *pepeha*, *whaikōrero*).</li>
+                                    <li>Deliver presentations across localized non-print formats, including scripted *podcasts* using conversational phrasing to build listener rapport.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Presenting</span>
+                                <p class="text-bold">Formal Academic Rhetoric:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8SLm.01</span>: Plan, structure, and deliver formal presentations to clearly explain complex topics, utilizing language and pacing adapted to the audience.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ CAMBRIDGE OMISSION:</h4>
+                                <p>Cambridge omits any specific media presentation frameworks like *podcasting* or cultural protocols (*mihi / pepeha*) from its core oral assessment criteria.</p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td data-label="NZ Year 8 Oral Focus">
+                            <div class="objective-container">
+                                <span class="framework-label nz-label">NZ Year 8 Teaching Sequence</span>
+                                <span class="sub-type">Listening & Responding</span>
+                                <p class="text-bold">Social Cues & Consensus Tracking[cite: 167, 170]:</p>
+                                <ul class="bullet-list">
+                                    <li>Lead group discussions by monitoring social cues and managing turn-taking to keep the conversation inclusive[cite: 170].</li>
+                                    <li>Monitor and adjust tone and pace to resolve disagreements calmly and keep the group focused[cite: 167, 170].</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Cambridge Stage 8 Focus">
+                            <div class="objective-container">
+                                <span class="framework-label cam-label">Cambridge Stage 8 (0861)</span>
+                                <span class="sub-type">Sub-Strand: Group Discussion</span>
+                                <p class="text-bold">Administrative Task Management:</p>
+                                <ul class="bullet-list">
+                                    <li><span class="text-bold">8SLg.01</span>: Direct group work by assigning formal administrative roles (e.g., facilitator, note-taker, timer), summarizing team progress, and explicitly keeping the group on task.</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td data-label="Divergence Analysis">
+                            <div class="exclusion-box">
+                                <h4>❌ NZ OMISSION:</h4>
+                                <p>While the NZ framework notes that roles exist to help organize discussions [cite: 170], its active criteria emphasize reading **emotional and social cues**[cite: 170]. Cambridge focuses on **project management**, requiring students to actively assign structural roles and track task timelines.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Curriculum Comparison Laboratory. Independent Gap Assessment Matrix. Derived solely from verified Ministry of Education New Zealand (October 2025) and Cambridge Lower Secondary (0861) source documentation.</p>
+    </footer>
+
+    <script>
+        // Interactive Scroll Highlighting
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 130)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href') === `#${current}`) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
